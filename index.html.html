@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#080b19" />
+  <meta name="description" content="BOUNCE ARENA 8.0 Pro - Arcade brick & boss arena with 100 stages, 10 worlds, shop, achievements, and offline save." />
+  <title>BOUNCE ARENA 8.0 Pro</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: #080b19;
+      color: #fff;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      overscroll-behavior: none;
+    }
+    button, select, textarea { font: inherit; color: #fff; }
+    button, select { cursor: pointer; border: 0; }
+
+    .app { max-width: 1140px; margin: auto; padding: 18px; }
+    .topbar, .topbar-actions, .tabs, .game-heading, .heading-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .topbar { padding: 10px 4px 16px; }
+    .brand { font-size: 24px; font-weight: 900; letter-spacing: 1px; }
+    .brand span { color: #28e6ed; }
+
+    .lang-select, .icon-btn, .wallet, .level-badge {
+      background: #171d35; border: 1px solid #303a60; padding: 7px 13px; border-radius: 12px; font-size: 13px;
+    }
+    .audio-panel {
+      background: #131930; border: 1px solid #2e3b63; border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; display: grid; gap: 10px;
+    }
+    .audio-row { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+    .audio-row label { min-width: 85px; }
+
+    .tabs, .shop-tabs {
+      display: flex; background: #11172c; border-radius: 15px; padding: 5px; margin-bottom: 16px; gap: 6px; flex-wrap: wrap;
+    }
+    .tab, .shop-tab, .filter-btn {
+      background: transparent; padding: 9px 16px; border-radius: 11px; color: #aeb8d8;
+    }
+    .tab.active, .shop-tab.active, .filter-btn.active { background: #27345c; color: #fff; }
+    .shop-filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .filter-btn { background: #141c35; border: 1px solid #2d3c63; padding: 6px 14px; font-size: 13px; }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .section-heading {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    h1 { margin: 3px 0; font-size: 30px; }
+    .eyebrow { color: #28e6ed; font-size: 11px; font-weight: 800; letter-spacing: 2px; margin: 0; }
+    .muted, .controls-hint { color: #9ba8ca; font-size: 13px; }
+    .compact-btn { padding: 8px 16px; font-size: 13px; margin-top: 0; }
+    .hardcore-btn.active {
+      background: linear-gradient(135deg, #ff4d4d, #b5173e);
+      box-shadow: 0 0 12px rgba(255, 77, 77, 0.5);
+    }
+
+    .world-jump { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 16px; }
+    .world-jump button {
+      background: #16203c; border: 1px solid #31436e; border-radius: 10px; padding: 6px 11px; font-size: 12px;
+    }
+    .world-map { display: grid; gap: 20px; }
+    .world {
+      padding: 17px; border: 1px solid #293453; border-radius: 18px;
+      background: linear-gradient(135deg, #151d39, #101426);
+    }
+    .world-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .world-header h3 { margin: 0; }
+    .world-progress { height: 8px; background: #0d1326; border-radius: 999px; overflow: hidden; margin: 10px 0 14px; }
+    .world-progress-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    .zuma-map {
+      position: relative; width: 100%; height: 420px; border-radius: 16px;
+      background: radial-gradient(circle at 50% 20%, rgba(255,255,255,0.06), rgba(0,0,0,0.22));
+      overflow: hidden;
+    }
+    .zuma-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .zuma-node {
+      position: absolute; transform: translate(-50%, -50%);
+      width: 48px; height: 48px; border-radius: 50%;
+      background: #263456; border: 2px solid #42537e;
+      font-weight: 800; font-size: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: transform 0.15s ease; z-index: 2;
+    }
+    .zuma-node:hover:not(:disabled) { transform: translate(-50%, -50%) scale(1.14); z-index: 5; }
+    .zuma-node.boss {
+      width: 56px; height: 56px; font-size: 11px; border-color: #ff6b4a;
+      background: linear-gradient(145deg, #6e1c36, #2d0e1a);
+      box-shadow: 0 0 14px rgba(255, 107, 74, 0.55);
+    }
+    .zuma-node.unlocked {
+      background: linear-gradient(145deg, #136d80, #254a78);
+      border-color: #31d9e8; box-shadow: 0 0 10px rgba(49, 217, 232, 0.45);
+    }
+    .zuma-node.completed {
+      background: linear-gradient(145deg, #7350a8, #443a83); border-color: #b28aff;
+    }
+    .zuma-node.locked { opacity: .42; cursor: not-allowed; }
+
+    .shop-preview {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      background: #141c36; border: 1px solid #2e3d66; border-radius: 16px;
+      padding: 14px 18px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; }
+    .shop-item {
+      background: #151d35; border: 1px solid #2c3b60; padding: 15px 10px; border-radius: 16px; text-align: center;
+    }
+    .item-icon { font-size: 36px; margin: 8px 0; }
+    .shop-item h3 { font-size: 14px; margin: 5px 0; }
+    .shop-item p { color: #aab8d9; font-size: 12px; margin: 5px; }
+    .item-button { background: #286d86; border-radius: 9px; padding: 7px 10px; width: 100%; margin-top: 8px; }
+    .item-button:disabled { background: #343c50; opacity: .7; cursor: default; }
+
+    .extras-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .panel-card { background: #141c35; border: 1px solid #2b3a60; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .panel-card h3 { margin: 0 0 12px; }
+    .stats-list, .quests-list { display: grid; gap: 8px; font-size: 13px; }
+    .stat-row, .quest-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #0e1428; padding: 9px 12px; border-radius: 10px;
+    }
+    .achievements-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .ach-card { background: #0e1428; border: 1px solid #28375c; border-radius: 12px; padding: 11px; font-size: 13px; }
+    .ach-card.done { border-color: #5cf2ff; background: #13223b; }
+    .backup-actions { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .backup-textarea {
+      width: 100%; background: #0b1020; border: 1px solid #2d3d66; border-radius: 10px; padding: 10px; font-size: 12px;
+    }
+
+    .game-heading { background: #151d35; padding: 10px 12px; border-radius: 13px; margin-bottom: 8px; font-size: 13px; }
+    .effects-bar { display: flex; gap: 8px; flex-wrap: wrap; min-height: 28px; margin-bottom: 8px; }
+    .effect-pill {
+      background: #182546; border: 1px solid #35c8dc; border-radius: 999px;
+      padding: 3px 11px; font-size: 12px; font-weight: 700;
+    }
+    .small-button, .secondary-button { background: #354363; padding: 7px 12px; border-radius: 9px; }
+
+    .canvas-wrap {
+      position: relative; width: 100%; height: min(65vh, 570px); min-height: 350px;
+      border: 2px solid #35456d; border-radius: 18px; overflow: hidden; background: #0c1226;
+    }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    .gift-toast {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(18, 28, 58, 0.92); border: 1px solid #38e5f5;
+      padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; pointer-events: none; z-index: 5;
+    }
+    .game-message {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; background: #080d20e6; z-index: 10;
+    }
+    .hidden { display: none !important; }
+    .overlay-actions { display: flex; flex-direction: column; gap: 10px; min-width: 220px; margin-top: 10px; }
+    .game-message h2 { font-size: 27px; margin: 5px; }
+    .game-message p { color: #b9c5e5; }
+    .main-button {
+      background: linear-gradient(100deg, #1ba9bd, #7757d7);
+      padding: 12px 26px; border-radius: 12px; font-weight: 800;
+    }
+    .game-footer { display: flex; justify-content: space-between; padding: 14px 5px 0; color: #aebbdc; }
+    .game-footer b { color: #ffd76b; }
+    .controls-hint { text-align: center; }
+
+    @media (max-width: 600px) {
+      .app { padding: 12px; }
+      h1 { font-size: 24px; }
+      .canvas-wrap { height: 60vh; min-height: 330px; }
+      .game-heading { font-size: 11px; }
+      .zuma-node { width: 38px; height: 38px; font-size: 10px; }
+      .zuma-node.boss { width: 44px; height: 44px; font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <header class="topbar">
+      <div class="brand">BOUNCE <span>ARENA</span></div>
+      <div class="topbar-actions">
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+        </select>
+        <button id="audioToggleBtn" class="icon-btn" type="button" title="Audio">🔊</button>
+        <div class="wallet">🪙 <b id="coins">0</b></div>
+      </div>
+    </header>
+
+    <div id="audioPanel" class="audio-panel hidden">
+      <div class="audio-row">
+        <label for="musicToggle" data-i18n="music">الموسيقى</label>
+        <input id="musicToggle" type="checkbox" checked />
+        <input id="musicVolume" type="range" min="0" max="100" value="25" />
+      </div>
+      <div class="audio-row">
+        <label for="sfxToggle" data-i18n="sfx">المؤثرات</label>
+        <input id="sfxToggle" type="checkbox" checked />
+        <input id="sfxVolume" type="range" min="0" max="100" value="70" />
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-screen="map" data-i18n="tabMap">🗺️ الخريطة</button>
+      <button class="tab" data-screen="shop" data-i18n="tabShop">🛍️ المتجر</button>
+      <button class="tab" data-screen="extras" data-i18n="tabExtras">🏅 الإنجازات والمهام</button>
+    </nav>
+
+    <main>
+      <section id="mapScreen" class="screen active">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" data-i18n="eyebrowMap">YOUR ADVENTURE STARTS HERE</p>
+            <h1 data-i18n="worldMapTitle">خريطة العوالم</h1>
+            <p class="muted" data-i18n="worldMapSub">100 مرحلة متقنة عبر 10 عوالم مختلفة!</p>
+          </div>
+          <div class="heading-actions">
+            <button id="playNowBtn" class="main-button compact-btn" type="button" data-i18n="playNow">▶ العب الآن</button>
+            <button id="hardcoreToggleBtn" class="small-button hardcore-btn" type="button" data-i18n="hardcoreOff">🔥 Hardcore: إيقاف</button>
+            <div class="level-badge"><span data-i18n="levelLabel">المرحلة</span> <b id="currentLevel">1</b></div>
+          </div>
+        </div>
+        <div id="worldQuickJump" class="world-jump"></div>
+        <div id="worldMap" class="world-map"></div>
+      </section>
+
+      <section id="shopScreen" class="screen">
+        <p class="eyebrow" data-i18n="eyebrowShop">CUSTOMIZE YOUR GAME</p>
+        <h1 data-i18n="shopTitle">المتجر</h1>
+        <div class="shop-tabs">
+          <button class="shop-tab active" data-shop="balls" data-i18n="ballsTab">⚽ الكرات</button>
+          <button class="shop-tab" data-shop="paddles" data-i18n="paddlesTab">🏄 المضارب</button>
+        </div>
+        <div class="shop-filters">
+          <button class="filter-btn active" data-filter="all" data-i18n="filterAll">الكل</button>
+          <button class="filter-btn" data-filter="owned" data-i18n="filterOwned">المملوك</button>
+          <button class="filter-btn" data-filter="free" data-i18n="filterFree">مجاني</button>
+        </div>
+        <div id="shopPreview" class="shop-preview"></div>
+        <div id="shopItems" class="shop-grid"></div>
+      </section>
+
+      <section id="extrasScreen" class="screen">
+        <p class="eyebrow" data-i18n="eyebrowExtras">PROGRESS & REWARDS</p>
+        <h1 data-i18n="tabExtras">🏅 الإنجازات والمهام</h1>
+
+        <div class="extras-grid">
+          <div class="panel-card">
+            <h3 data-i18n="statsTitle">📊 الإحصائيات</h3>
+            <div id="statsBox" class="stats-list"></div>
+          </div>
+          <div class="panel-card">
+            <h3 data-i18n="questsTitle">🎯 المهام اليومية</h3>
+            <div id="questsBox" class="quests-list"></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3 data-i18n="achievementsTitle">🏆 الإنجازات</h3>
+          <div id="achievementsBox" class="achievements-grid"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3 data-i18n="backupTitle">💾 نسخ احتياطي للحفظ</h3>
+          <div class="backup-actions">
+            <button id="exportSaveBtn" class="small-button" type="button" data-i18n="exportSave">تصدير الحفظ</button>
+            <button id="importSaveBtn" class="small-button" type="button" data-i18n="importSave">استيراد الحفظ</button>
+          </div>
+          <textarea id="saveBackupArea" class="backup-textarea" rows="3" placeholder="JSON Save..."></textarea>
+        </div>
+      </section>
+
+      <section id="gameScreen" class="screen">
+        <div class="game-heading">
+          <button id="backToMap" class="small-button" type="button" data-i18n="backToMap">← الخريطة</button>
+          <div><span data-i18n="stageLabel">المرحلة</span> <b id="gameLevel">1</b></div>
+          <div><span data-i18n="scoreLabel">النقاط</span> <b id="score">0</b></div>
+          <div>❤️ <b id="lives">3</b></div>
+          <button id="pauseBtn" class="small-button" type="button" data-i18n="pauseBtn">⏸ استراحة</button>
+        </div>
+
+        <div id="activeEffectsBar" class="effects-bar"></div>
+
+        <div class="canvas-wrap">
+          <canvas id="gameCanvas"></canvas>
+          <div id="giftToast" class="gift-toast hidden"></div>
+
+          <div id="pauseOverlay" class="game-message hidden">
+            <h2 data-i18n="pauseTitle">تم إيقاف اللعب مؤقتاً</h2>
+            <p data-i18n="pauseText">التقدم والنقاط والمؤقتات محفوظة.</p>
+            <div class="overlay-actions">
+              <button id="resumeBtn" class="main-button" type="button" data-i18n="resumeBtn">▶ استكمال اللعب</button>
+              <button id="restartStageBtn" class="secondary-button" type="button" data-i18n="restartBtn">↻ إعادة المرحلة</button>
+              <button id="pauseMapBtn" class="secondary-button" type="button" data-i18n="backToMap">🗺️ العودة إلى الخريطة</button>
+            </div>
+          </div>
+
+          <div id="gameMessage" class="game-message">
+            <h2 id="messageTitle">جاهز للتحدي؟</h2>
+            <p id="messageText">اكسر كل الأهداف وتجنب الحواجز!</p>
+            <button id="startGame" class="main-button" type="button">ابدأ اللعب 🚀</button>
+          </div>
+        </div>
+
+        <div class="game-footer">
+          <span data-i18n="rewardLabel">🪙 المكافأة عند الفوز</span>
+          <b id="rewardPreview">15 توكنز</b>
+        </div>
+        <p class="controls-hint" data-i18n="controlsHint">حرّك الماوس أو إصبعك يميناً ويساراً لتحريك المضرب.</p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const DEV_UNLOCK_ALL = false;
+    const MAX_STAGES = 100;
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas ? canvas.getContext("2d") : null;
+    const $ = id => document.getElementById(id);
+
+    function setText(id, val) {
+      const el = $(id);
+      if (el) el.textContent = val;
+    }
+
+    const BALLS = [
+      ["Classic","⚪",0],["Star","⭐",20],["Spiky","🌟",25],
+      ["Football","⚽",30],["Galaxy","🌌",40],["Crystal","💎",45],
+      ["Fire","🔥",50],["Ice","❄️",50],["Lightning","⚡",60],
+      ["Planet","🪐",65],["Skull","💀",70],["Diamond","🔷",75],
+      ["Rainbow","🌈",80],["Meteor","☄️",85],["Moon","🌙",90],
+      ["Sun","☀️",95],["Jewel","💠",100],["Bubble","🫧",105],
+      ["Crown","👑",110],["Comet","🌠",115],["Flame","❤️‍🔥",120],
+      ["Water","💧",125],["Toxic","☣️",130],["Gold","🟡",135],
+      ["Silver","⚙️",140],["Neon","🟣",145],["Heart","💖",150],
+      ["Snow","⛄",155],["Pixel","👾",160],["Dragon","🐉",170],
+      ["Eye","👁️",180],["Flower","🌸",190],["Gear","⚙️",200],
+      ["Bomb","💣",210],["Pearl","🦪",220],["Shadow","🌑",230],
+      ["Solar","🌞",240],["Cosmic","🌌",250],["Prism","🔮",275],
+      ["Legend","🏆",300]
+    ];
+
+    const PADDLES = [
+      ["Classic Bar","🏓",0,"#29dbe6","round"],
+      ["Saw Blade","⚙️",80,"#f4a261","serrated"],
+      ["Energy Shield","🛡️",120,"#4cc9f0","shield"],
+      ["UFO Saucer","🛸",150,"#72efdd","ufo"],
+      ["Plasma Blade","🗡️",180,"#b7e4c7","sword"],
+      ["Energy Sword","⚔️",220,"#ff595e","sword"],
+      ["Magic Wings","🪽",260,"#e0aaff","wings"],
+      ["Hoverboard","🚀",300,"#ffd166","ufo"],
+      ["Cyber Teeth","⚡",320,"#00f5d4","serrated"],
+      ["Magma Slab","🌋",350,"#ff6b35","serrated"],
+      ["Frost Plate","❄️",380,"#90e0ef","shield"],
+      ["Royal Gold","👑",420,"#ffbe0b","wings"],
+      ["Laser Sword","🔦",460,"#ff006e","sword"],
+      ["Void Mirror","🪞",500,"#8338ec","shield"],
+      ["Dragon Wing","🐉",550,"#06d6a0","wings"],
+      ["Omega Saw","💎",600,"#5cf2ff","serrated"],
+      ["Iron Jaw","🦷",620,"#ced4da","serrated"],
+      ["Crimson Katana","🔪",650,"#e63946","sword"],
+      ["Aurora Arc","🌈",680,"#80ffdb","shield"],
+      ["Star Cruiser","🛰️",710,"#a0c4ff","ufo"],
+      ["Phoenix Wing","🔥",740,"#ff9f1c","wings"],
+      ["Venom Fang","🐍",780,"#70e000","serrated"],
+      ["Crystal Edge","💠",820,"#48cae4","sword"],
+      ["Titan Barrier","🧱",860,"#adb5bd","shield"],
+      ["Galaxy Disc","🪐",900,"#c77dff","ufo"],
+      ["Angel Plume","🕊️",950,"#f8f9fa","wings"],
+      ["Storm Ripper","🌩️",1000,"#3a86ff","serrated"],
+      ["Excalibur","🗡️",1050,"#ffd60a","sword"],
+      ["Nebula Aegis","🌌",1100,"#9d4edd","shield"],
+      ["Infinity Core","👑",1200,"#ff006e","wings"]
+    ];
+
+    const WORLDS = [
+      { name: { ar: "حديقة الطيور", en: "Bird Garden", fr: "Jardin des Oiseaux", es: "Jardín de Aves" }, icon: "🐦", bg: ["#13293d", "#0b1320"], accent: "#4be3ac", motif: "dots" },
+      { name: { ar: "مدينة الحيوانات", en: "Animal City", fr: "Cité Animale", es: "Ciudad Animal" }, icon: "🐶", bg: ["#2b2118", "#120e0b"], accent: "#f2a65a", motif: "grid" },
+      { name: { ar: "المدينة الملونة", en: "Colorful City", fr: "Ville Colorée", es: "Ciudad Colorida" }, icon: "🏙️", bg: ["#2a1438", "#11091a"], accent: "#ff6ec7", motif: "bars" },
+      { name: { ar: "عالم المتاهات", en: "Maze World", fr: "Monde Labyrinthe", es: "Mundo Laberinto" }, icon: "🌀", bg: ["#112733", "#081218"], accent: "#28e6ed", motif: "grid" },
+      { name: { ar: "جزيرة المغامرات", en: "Adventure Island", fr: "Île d'Aventure", es: "Isla Aventura" }, icon: "🏝️", bg: ["#10312b", "#081614"], accent: "#6be675", motif: "waves" },
+      { name: { ar: "عالم الجليد", en: "Ice World", fr: "Monde de Glace", es: "Mundo de Hielo" }, icon: "❄️", bg: ["#122d4a", "#071321"], accent: "#8ce8ff", motif: "dots" },
+      { name: { ar: "عالم النار", en: "Fire World", fr: "Monde de Feu", es: "Mundo de Fuego" }, icon: "🔥", bg: ["#3b1414", "#170707"], accent: "#ff6b4a", motif: "bars" },
+      { name: { ar: "الفضاء", en: "Space", fr: "Espace", es: "Espacio" }, icon: "🚀", bg: ["#121333", "#060714"], accent: "#9b8cff", motif: "dots" },
+      { name: { ar: "العالم الأسطوري", en: "Mythical World", fr: "Monde Mythique", es: "Mundo Mítico" }, icon: "🧙", bg: ["#2c183b", "#100917"], accent: "#e39aff", motif: "waves" },
+      { name: { ar: "ما وراء المجرات", en: "Beyond Galaxies", fr: "Au-delà des Galaxies", es: "Más Allá de las Galaxias" }, icon: "🌌", bg: ["#0d2438", "#050c14"], accent: "#5cf2ff", motif: "dots" }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: "firstWin", label: { ar: "أول انتصار", en: "First Victory", fr: "Première victoire", es: "Primera victoria" }, target: 1, reward: 25, metric: "wins" },
+      { id: "wins10", label: { ar: "بطل 10 انتصارات", en: "10 Victories", fr: "10 victoires", es: "10 victorias" }, target: 10, reward: 60, metric: "wins" },
+      { id: "wins25", label: { ar: "أسطورة 25 انتصار", en: "25 Victories", fr: "25 victoires", es: "25 victorias" }, target: 25, reward: 120, metric: "wins" },
+      { id: "boss1", label: { ar: "قاتل الزعماء (1)", en: "Boss Slayer (1)", fr: "Tueur de boss (1)", es: "Cazajefes (1)" }, target: 1, reward: 50, metric: "bossesDefeated" },
+      { id: "boss5", label: { ar: "قاهر 5 زعماء", en: "Defeat 5 Bosses", fr: "5 boss vaincus", es: "5 jefes vencidos" }, target: 5, reward: 150, metric: "bossesDefeated" },
+      { id: "bricks50", label: { ar: "محطم 50 هدف", en: "Break 50 Targets", fr: "50 cibles brisées", es: "50 objetivos rotos" }, target: 50, reward: 40, metric: "bricksBroken" },
+      { id: "bricks250", label: { ar: "مدمر 250 هدف", en: "Break 250 Targets", fr: "250 cibles brisées", es: "250 objetivos rotos" }, target: 250, reward: 100, metric: "bricksBroken" },
+      { id: "gifts5", label: { ar: "جامع الهدايا (5)", en: "Collect 5 Gifts", fr: "5 cadeaux pris", es: "5 regalos" }, target: 5, reward: 35, metric: "giftsCollected" },
+      { id: "combo10", label: { ar: "سلسلة كومبو 10", en: "10x Combo", fr: "Combo x10", es: "Combo x10" }, target: 10, reward: 55, metric: "bestCombo" },
+      { id: "shop5", label: { ar: "امتلاك 5 عناصر", en: "Own 5 Items", fr: "5 objets possédés", es: "5 artículos" }, target: 5, reward: 80, metric: "ownedTotal" }
+    ];
+
+    const I18N = {
+      ar: {
+        dir: "rtl", tabMap: "🗺️ الخريطة", tabShop: "🛍️ المتجر", tabExtras: "🏅 الإنجازات والمهام",
+        eyebrowMap: "YOUR ADVENTURE STARTS HERE", worldMapTitle: "خريطة العوالم", worldMapSub: "100 مرحلة متقنة عبر 10 عوالم مختلفة!",
+        levelLabel: "المرحلة", playNow: "▶ العب الآن", hardcoreOff: "🔥 Hardcore: إيقاف", hardcoreOn: "🔥 Hardcore: تشغيل (×2)",
+        eyebrowShop: "CUSTOMIZE YOUR GAME", shopTitle: "المتجر",
+        ballsTab: "⚽ الكرات", paddlesTab: "🏄 المضارب", filterAll: "الكل", filterOwned: "المملوك", filterFree: "مجاني",
+        eyebrowExtras: "PROGRESS & REWARDS", statsTitle: "📊 الإحصائيات", questsTitle: "🎯 المهام اليومية",
+        achievementsTitle: "🏆 الإنجازات", backupTitle: "💾 نسخ احتياطي للحفظ", exportSave: "تصدير الحفظ", importSave: "استيراد الحفظ",
+        backToMap: "← الخريطة", stageLabel: "المرحلة", scoreLabel: "النقاط", pauseBtn: "⏸ استراحة",
+        pauseTitle: "تم إيقاف اللعب مؤقتاً", pauseText: "التقدم والنقاط والمؤقتات محفوظة.",
+        resumeBtn: "▶ استكمال اللعب", restartBtn: "↻ إعادة المرحلة", rewardLabel: "🪙 المكافأة عند الفوز",
+        rewardUnit: "توكنز", controlsHint: "حرّك الماوس أو إصبعك يميناً ويساراً لتحريك المضرب.",
+        free: "مجاني", selected: "✓ تم الاختيار", select: "اختيار", buy: "شراء",
+        readyTitle: "جاهز للتحدي؟", readyText: "اكسر كل الأهداف وتجنب الحواجز!", startPlay: "ابدأ اللعب 🚀",
+        bossIntro: s => `👑 زعيم بأسلوب ${s}! لكل زعيم هجوم وحركة مختلفة.`,
+        stageTitle: "المرحلة", winTitle: "🏆 انتصرت!", loseTitle: "💥 انتهت المحاولة!",
+        winFirst: r => `رائع! ربحت ${r} توكنز وفتحت المرحلة التالية.`,
+        winRepeat: "أنهيت المرحلة مرة أخرى! المكافأة تُمنح عند الفوز الأول فقط.",
+        loseText: "لا تستسلم! حاول مرة أخرى.", nextStage: "المرحلة التالية 🚀", retry: "إعادة المحاولة",
+        stagesRange: (a, b) => `المراحل ${a} إلى ${b}`, lockTitle: "أكمل المرحلة السابقة لفتحها",
+        music: "الموسيقى", sfx: "المؤثرات", previewLabel: "المعاينة الحالية",
+        statWins: "الانتصارات", statBosses: "الزعماء المهزومون", statBricks: "الأهداف المكسورة", statGifts: "الهدايا المجمعة", statBestCombo: "أعلى سلسلة",
+        questBricks: "اكسر 25 هدفاً اليوم", questWins: "اربح مرحلتين اليوم", questGifts: "اجمع 3 هدايا اليوم", questBoss: "اهزم زعيماً اليوم", questCombo: "سلسلة 6 ضربات متتالية",
+        claimed: "✓ مستلم", claim: "استلام", unlockedAch: "مفتوح", backupImported: "تم استيراد الحفظ بنجاح!", backupInvalid: "صيغة JSON غير صالحة.",
+        effShield: "🛡️ درع نشط", effSlow: "🐢 إبطاء", effBoost: "📏 مضرب+", effMulti: "⚽ كرات",
+        gifts: { life: "❤️ حياة إضافية", shield: "🛡️ درع حماية", slow: "🐢 إبطاء الكرة", boost: "📏 تكبير المضرب", bomb: "💣 انفجار الأهداف", multi: "⚽ تعدد الكرات" }
+      },
+      en: {
+        dir: "ltr", tabMap: "🗺️ Map", tabShop: "🛍️ Shop", tabExtras: "🏅 Achievements & Quests",
+        eyebrowMap: "YOUR ADVENTURE STARTS HERE", worldMapTitle: "World Map", worldMapSub: "100 crafted stages across 10 unique worlds!",
+        levelLabel: "LEVEL", playNow: "▶ Play Now", hardcoreOff: "🔥 Hardcore: OFF", hardcoreOn: "🔥 Hardcore: ON (x2)",
+        eyebrowShop: "CUSTOMIZE YOUR GAME", shopTitle: "Shop",
+        ballsTab: "⚽ Balls", paddlesTab: "🏄 Paddles", filterAll: "All", filterOwned: "Owned", filterFree: "Free",
+        eyebrowExtras: "PROGRESS & REWARDS", statsTitle: "📊 Statistics", questsTitle: "🎯 Daily Quests",
+        achievementsTitle: "🏆 Achievements", backupTitle: "💾 Save Backup", exportSave: "Export Save", importSave: "Import Save",
+        backToMap: "← Map", stageLabel: "Stage", scoreLabel: "Score", pauseBtn: "⏸ Pause",
+        pauseTitle: "Game Paused", pauseText: "Progress, score, and timers are preserved.",
+        resumeBtn: "▶ Resume", restartBtn: "↻ Restart Stage", rewardLabel: "🪙 Win Reward",
+        rewardUnit: "tokens", controlsHint: "Move mouse or finger left and right to control the paddle.",
+        free: "Free", selected: "✓ Selected", select: "Select", buy: "Buy",
+        readyTitle: "Ready for the challenge?", readyText: "Break all targets and avoid obstacles!", startPlay: "Start Game 🚀",
+        bossIntro: s => `👑 Boss style: ${s}! Watch its unique attack pattern.`,
+        stageTitle: "Stage", winTitle: "🏆 Victory!", loseTitle: "💥 Game Over!",
+        winFirst: r => `Awesome! You earned ${r} tokens and unlocked the next stage.`,
+        winRepeat: "Cleared again! First-clear rewards only.",
+        loseText: "Don't give up! Try again.", nextStage: "Next Stage 🚀", retry: "Try Again",
+        stagesRange: (a, b) => `Stages ${a} to ${b}`, lockTitle: "Complete previous stage to unlock",
+        music: "Music", sfx: "SFX", previewLabel: "Current Loadout",
+        statWins: "Wins", statBosses: "Bosses Defeated", statBricks: "Targets Broken", statGifts: "Gifts Collected", statBestCombo: "Best Combo",
+        questBricks: "Break 25 targets today", questWins: "Win 2 stages today", questGifts: "Collect 3 gifts today", questBoss: "Defeat 1 boss today", questCombo: "Reach a 6x combo",
+        claimed: "✓ Claimed", claim: "Claim", unlockedAch: "Unlocked", backupImported: "Save imported!", backupInvalid: "Invalid JSON save.",
+        effShield: "🛡️ Shield", effSlow: "🐢 Slow", effBoost: "📏 Boost", effMulti: "⚽ Balls",
+        gifts: { life: "❤️ Extra Life", shield: "🛡️ Shield Active", slow: "🐢 Slow Motion", boost: "📏 Paddle Boost", bomb: "💣 Bomb Blast", multi: "⚽ Multiball" }
+      },
+      fr: {
+        dir: "ltr", tabMap: "🗺️ Carte", tabShop: "🛍️ Boutique", tabExtras: "🏅 Succès & Quêtes",
+        eyebrowMap: "YOUR ADVENTURE STARTS HERE", worldMapTitle: "Carte des Mondes", worldMapSub: "100 niveaux uniques dans 10 mondes !",
+        levelLabel: "NIVEAU", playNow: "▶ Jouer", hardcoreOff: "🔥 Hardcore : OFF", hardcoreOn: "🔥 Hardcore : ON (x2)",
+        eyebrowShop: "CUSTOMIZE YOUR GAME", shopTitle: "Boutique",
+        ballsTab: "⚽ Balles", paddlesTab: "🏄 Raquettes", filterAll: "Tout", filterOwned: "Possédé", filterFree: "Gratuit",
+        eyebrowExtras: "PROGRESS & REWARDS", statsTitle: "📊 Statistiques", questsTitle: "🎯 Quêtes quotidiennes",
+        achievementsTitle: "🏆 Succès", backupTitle: "💾 Sauvegarde", exportSave: "Exporter", importSave: "Importer",
+        backToMap: "← Carte", stageLabel: "Niveau", scoreLabel: "Score", pauseBtn: "⏸ Pause",
+        pauseTitle: "Jeu en pause", pauseText: "Progression et minuteries conservées.",
+        resumeBtn: "▶ Reprendre", restartBtn: "↻ Recommencer", rewardLabel: "🪙 Récompense",
+        rewardUnit: "jetons", controlsHint: "Déplacez la souris ou le doigt pour contrôler la raquette.",
+        free: "Gratuit", selected: "✓ Sélectionné", select: "Choisir", buy: "Acheter",
+        readyTitle: "Prêt pour le défi ?", readyText: "Brisez toutes les cibles !", startPlay: "Jouer 🚀",
+        bossIntro: s => `👑 Boss ${s} ! Attaque unique.`,
+        stageTitle: "Niveau", winTitle: "🏆 Victoire !", loseTitle: "💥 Défaite !",
+        winFirst: r => `Bravo ! +${r} jetons.`, winRepeat: "Déjà terminé !", loseText: "Réessayez !",
+        nextStage: "Niveau suivant 🚀", retry: "Réessayer", stagesRange: (a, b) => `Niveaux ${a} à ${b}`,
+        lockTitle: "Terminez le niveau précédent", music: "Musique", sfx: "Effets", previewLabel: "Équipement",
+        statWins: "Victoires", statBosses: "Boss vaincus", statBricks: "Cibles cassées", statGifts: "Cadeaux", statBestCombo: "Meilleur combo",
+        questBricks: "Casser 25 cibles", questWins: "Gagner 2 niveaux", questGifts: "Prendre 3 cadeaux", questBoss: "Vaincre 1 boss", questCombo: "Combo x6",
+        claimed: "✓ Réclamé", claim: "Réclamer", unlockedAch: "Débloqué", backupImported: "Importé !", backupInvalid: "JSON invalide.",
+        effShield: "🛡️ Bouclier", effSlow: "🐢 Ralenti", effBoost: "📏 Boost", effMulti: "⚽ Balles",
+        gifts: { life: "❤️ Vie extra", shield: "🛡️ Bouclier", slow: "🐢 Ralenti", boost: "📏 Raquette+", bomb: "💣 Bombe", multi: "⚽ Multiballe" }
+      },
+      es: {
+        dir: "ltr", tabMap: "🗺️ Mapa", tabShop: "🛍️ Tienda", tabExtras: "🏅 Logros y Misiones",
+        eyebrowMap: "YOUR ADVENTURE STARTS HERE", worldMapTitle: "Mapa de Mundos", worldMapSub: "¡100 niveles únicos en 10 mundos!",
+        levelLabel: "NIVEL", playNow: "▶ Jugar", hardcoreOff: "🔥 Hardcore: OFF", hardcoreOn: "🔥 Hardcore: ON (x2)",
+        eyebrowShop: "CUSTOMIZE YOUR GAME", shopTitle: "Tienda",
+        ballsTab: "⚽ Bolas", paddlesTab: "🏄 Palas", filterAll: "Todo", filterOwned: "Propio", filterFree: "Gratis",
+        eyebrowExtras: "PROGRESS & REWARDS", statsTitle: "📊 Estadísticas", questsTitle: "🎯 Misiones diarias",
+        achievementsTitle: "🏆 Logros", backupTitle: "💾 Copia de seguridad", exportSave: "Exportar", importSave: "Importar",
+        backToMap: "← Mapa", stageLabel: "Nivel", scoreLabel: "Puntos", pauseBtn: "⏸ Pausa",
+        pauseTitle: "Juego en pausa", pauseText: "Progreso y temporizadores intactos.",
+        resumeBtn: "▶ Continuar", restartBtn: "↻ Reiniciar", rewardLabel: "🪙 Recompensa",
+        rewardUnit: "tokens", controlsHint: "Mueve el ratón o el dedo para controlar la pala.",
+        free: "Gratis", selected: "✓ Elegido", select: "Elegir", buy: "Comprar",
+        readyTitle: "¿Listo para el reto?", readyText: "¡Rompe todos los objetivos!", startPlay: "Jugar 🚀",
+        bossIntro: s => `👑 Jefe ${s}! Ataque único.`,
+        stageTitle: "Nivel", winTitle: "🏆 ¡Victoria!", loseTitle: "💥 ¡Derrota!",
+        winFirst: r => `¡Genial! +${r} tokens.`, winRepeat: "¡Completado de nuevo!", loseText: "¡Inténtalo de nuevo!",
+        nextStage: "Siguiente nivel 🚀", retry: "Reintentar", stagesRange: (a, b) => `Niveles ${a} a ${b}`,
+        lockTitle: "Completa el nivel anterior", music: "Música", sfx: "Efectos", previewLabel: "Equipamiento",
+        statWins: "Victorias", statBosses: "Jefes vencidos", statBricks: "Objetivos rotos", statGifts: "Regalos", statBestCombo: "Mejor combo",
+        questBricks: "Rompe 25 objetivos", questWins: "Gana 2 niveles", questGifts: "Consigue 3 regalos", questBoss: "Vence a 1 jefe", questCombo: "Combo x6",
+        claimed: "✓ Reclamado", claim: "Reclamar", unlockedAch: "Desbloqueado", backupImported: "¡Importado!", backupInvalid: "JSON inválido.",
+        effShield: "🛡️ Escudo", effSlow: "🐢 Lento", effBoost: "📏 Impulso", effMulti: "⚽ Bolas",
+        gifts: { life: "❤️ Vida extra", shield: "🛡️ Escudo", slow: "🐢 Lento", boost: "📏 Pala+", bomb: "💣 Bomba", multi: "⚽ Multibola" }
+      }
+    };
+
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+
+    const defaultData = {
+      coins: 100, unlocked: 1, completed: [], stageStars: {},
+      ownedBalls: [0], selectedBall: 0,
+      ownedPaddles: [0], selectedPaddle: 0,
+      lang: "ar",
+      audio: { musicEnabled: true, sfxEnabled: true, musicVolume: 25, sfxVolume: 70 },
+      stats: { wins: 0, bossesDefeated: 0, bricksBroken: 0, giftsCollected: 0, bestCombo: 0 },
+      claimedAchievements: [],
+      daily: {
+        date: todayKey(), bricks: 0, wins: 0, gifts: 0, bosses: 0,
+        claimedBricks: false, claimedWins: false, claimedGifts: false, claimedBoss: false, claimedCombo: false
+      }
+    };
+
+    function loadSave(rawObj = null) {
+      try {
+        const raw = rawObj ?? (JSON.parse(localStorage.getItem("bounceArenaSave")) || {});
+        const daily = { ...defaultData.daily, ...(raw.daily || {}) };
+        if (daily.date !== todayKey()) {
+          daily.date = todayKey(); daily.bricks = 0; daily.wins = 0; daily.gifts = 0; daily.bosses = 0;
+          daily.claimedBricks = false; daily.claimedWins = false; daily.claimedGifts = false; daily.claimedBoss = false; daily.claimedCombo = false;
+        }
+        return {
+          coins: Number.isFinite(raw.coins) ? Math.max(0, raw.coins) : defaultData.coins,
+          unlocked: Number.isFinite(raw.unlocked) ? Math.min(MAX_STAGES, Math.max(1, raw.unlocked)) : 1,
+          completed: Array.isArray(raw.completed) ? raw.completed.filter(n => Number.isInteger(n) && n >= 1 && n <= MAX_STAGES) : [],
+          stageStars: (raw.stageStars && typeof raw.stageStars === "object") ? raw.stageStars : {},
+          ownedBalls: Array.isArray(raw.ownedBalls) && raw.ownedBalls.length ? raw.ownedBalls : [0],
+          selectedBall: Number.isInteger(raw.selectedBall) && raw.selectedBall < BALLS.length ? raw.selectedBall : 0,
+          ownedPaddles: Array.isArray(raw.ownedPaddles) && raw.ownedPaddles.length ? raw.ownedPaddles : [0],
+          selectedPaddle: Number.isInteger(raw.selectedPaddle) && raw.selectedPaddle < PADDLES.length ? raw.selectedPaddle : 0,
+          lang: I18N[raw.lang] ? raw.lang : "ar",
+          audio: { ...defaultData.audio, ...(raw.audio || {}) },
+          stats: { ...defaultData.stats, ...(raw.stats || {}) },
+          claimedAchievements: Array.isArray(raw.claimedAchievements) ? raw.claimedAchievements : [],
+          daily
+        };
+      } catch {
+        return { ...defaultData, completed: [], stageStars: {}, ownedBalls: [0], ownedPaddles: [0], audio: { ...defaultData.audio }, stats: { ...defaultData.stats }, claimedAchievements: [], daily: { ...defaultData.daily } };
+      }
+    }
+
+    let data = loadSave();
+    function save() {
+      try { localStorage.setItem("bounceArenaSave", JSON.stringify(data)); } catch {}
+      updateWallet();
+    }
+    function updateWallet() {
+      setText("coins", data.coins);
+      setText("currentLevel", DEV_UNLOCK_ALL ? MAX_STAGES : data.unlocked);
+    }
+
+    const audioEngine = (() => {
+      let ctxAudio = null, musicTimer = null, step = 0, lastSfxAt = 0;
+      const TRACKS = [
+        [261.6, 329.6, 392.0, 523.3, 392.0, 349.2, 440.0, 523.3],
+        [220.0, 261.6, 329.6, 440.0, 392.0, 329.6, 293.7, 329.6],
+        [196.0, 246.9, 293.7, 392.0, 440.0, 392.0, 329.6, 293.7],
+        [293.7, 349.2, 440.0, 587.3, 523.3, 440.0, 392.0, 349.2]
+      ];
+      function ensure() {
+        try {
+          if (!ctxAudio) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctxAudio = new AC();
+          }
+          if (ctxAudio && ctxAudio.state === "suspended") ctxAudio.resume().catch(() => {});
+        } catch {}
+      }
+      function playTone(freq, dur, type = "sine", gainVal = 0.12) {
+        if (!data.audio.sfxEnabled || data.audio.sfxVolume <= 0) return;
+        const nowMs = performance.now();
+        if (nowMs - lastSfxAt < 35) return;
+        lastSfxAt = nowMs;
+        ensure();
+        if (!ctxAudio) return;
+        try {
+          const osc = ctxAudio.createOscillator(), gain = ctxAudio.createGain();
+          osc.type = type; osc.frequency.value = freq;
+          const vol = (data.audio.sfxVolume / 100) * gainVal;
+          gain.gain.setValueAtTime(Math.max(0.0001, vol), ctxAudio.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + dur);
+          osc.connect(gain); gain.connect(ctxAudio.destination);
+          osc.start(); osc.stop(ctxAudio.currentTime + dur);
+        } catch {}
+      }
+      function startMusic() {
+        stopMusic();
+        if (!data.audio.musicEnabled || data.audio.musicVolume <= 0) return;
+        ensure();
+        if (!ctxAudio) return;
+        const notes = TRACKS[Math.floor((selectedStage - 1) / 10) % TRACKS.length];
+        const tempo = isBossStage(selectedStage) ? 160 : 230;
+        musicTimer = setInterval(() => {
+          if (!running || paused || !data.audio.musicEnabled) return;
+          try {
+            const osc = ctxAudio.createOscillator(), gain = ctxAudio.createGain();
+            osc.type = isBossStage(selectedStage) ? "sawtooth" : "triangle";
+            osc.frequency.value = notes[step % notes.length]; step++;
+            const vol = (data.audio.musicVolume / 100) * (isBossStage(selectedStage) ? 0.03 : 0.04);
+            gain.gain.setValueAtTime(Math.max(0.0001, vol), ctxAudio.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + 0.16);
+            osc.connect(gain); gain.connect(ctxAudio.destination);
+            osc.start(); osc.stop(ctxAudio.currentTime + 0.17);
+          } catch {}
+        }, tempo);
+      }
+      function stopMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
+      return {
+        unlock: ensure, startMusic, stopMusic,
+        wall: () => playTone(300, 0.06, "sine", 0.09),
+        paddle: () => playTone(520, 0.08, "triangle", 0.12),
+        obstacle: () => playTone(190, 0.09, "square", 0.08),
+        brick: () => playTone(680, 0.08, "triangle", 0.11),
+        gift: () => playTone(880, 0.16, "sine", 0.14),
+        coin: () => playTone(1040, 0.12, "sine", 0.12),
+        lifeLost: () => playTone(150, 0.28, "sawtooth", 0.13),
+        win: () => playTone(784, 0.35, "triangle", 0.16),
+        lose: () => playTone(120, 0.4, "sawtooth", 0.14),
+        click: () => playTone(440, 0.05, "sine", 0.07)
+      };
+    })();
+
+    const t = () => I18N[data.lang] || I18N.ar;
+
+    function applyLanguage() {
+      const dict = t();
+      document.documentElement.dir = dict.dir;
+      document.documentElement.lang = data.lang;
+      if ($("langSelect")) $("langSelect").value = data.lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+      setText("hardcoreToggleBtn", hardcoreMode ? dict.hardcoreOn : dict.hardcoreOff);
+      setText("rewardPreview", `${rewardForStage(selectedStage)} ${dict.rewardUnit}`);
+      renderMap(); renderShop(); renderExtras();
+    }
+
+    $("langSelect")?.addEventListener("change", e => { data.lang = I18N[e.target.value] ? e.target.value : "ar"; save(); applyLanguage(); audioEngine.click(); });
+    $("audioToggleBtn")?.addEventListener("click", () => { audioEngine.unlock(); audioEngine.click(); $("audioPanel")?.classList.toggle("hidden"); });
+
+    if ($("musicToggle")) $("musicToggle").checked = data.audio.musicEnabled;
+    if ($("sfxToggle")) $("sfxToggle").checked = data.audio.sfxEnabled;
+    if ($("musicVolume")) $("musicVolume").value = data.audio.musicVolume;
+    if ($("sfxVolume")) $("sfxVolume").value = data.audio.sfxVolume;
+
+    function syncAudioControls() {
+      data.audio.musicEnabled = $("musicToggle")?.checked ?? true;
+      data.audio.sfxEnabled = $("sfxToggle")?.checked ?? true;
+      data.audio.musicVolume = Number($("musicVolume")?.value ?? 25);
+      data.audio.sfxVolume = Number($("sfxVolume")?.value ?? 70);
+      setText("audioToggleBtn", (data.audio.musicEnabled || data.audio.sfxEnabled) ? "🔊" : "🔇");
+      save();
+      if (running && !paused && data.audio.musicEnabled) audioEngine.startMusic(); else audioEngine.stopMusic();
+    }
+    ["musicToggle", "sfxToggle", "musicVolume", "sfxVolume"].forEach(id => $(id)?.addEventListener("input", syncAudioControls));
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && running && !paused) pauseGame();
+    });
+
+    let selectedStage = 1, shopCategory = "balls", shopFilter = "all";
+    let running = false, paused = false, animationId = null, overlayAction = null;
+    let hardcoreMode = false, currentWorldIdx = 0;
+
+    let W = 800, H = 550, lastTime = 0, score = 0, lives = 3, combo = 0, shakeTime = 0;
+    let hitstopTimer = 0, bossWarningTimer = 0, portals = [];
+    let targets = [], obstacles = [], balls = [], gifts = [], particles = [], trail = [], bosses = [], bossShots = [], giftSpawnTimer = 0;
+    let shieldActive = false, slowTimer = 0, boostTimer = 0, toastTimer = null;
+
+    const player = { x: 400, y: 505, width: 105, baseWidth: 105, height: 17, targetX: 400, speed: 520, vx: 0 };
+    const keys = {};
+    let pointerActive = false;
+
+    const isBossStage = stage => stage % 10 === 0;
+    const rewardForStage = stage => {
+      const base = (15 + Math.floor(stage / 5)) * (isBossStage(stage) ? 3 : 1);
+      return hardcoreMode ? base * 2 : base;
+    };
+
+    $("playNowBtn")?.addEventListener("click", () => {
+      audioEngine.unlock(); audioEngine.click();
+      selectedStage = DEV_UNLOCK_ALL ? selectedStage : data.unlocked;
+      showScreen("game");
+      requestAnimationFrame(() => { resizeCanvas(); prepareStage(selectedStage); });
+    });
+
+    $("hardcoreToggleBtn")?.addEventListener("click", () => {
+      audioEngine.click();
+      hardcoreMode = !hardcoreMode;
+      $("hardcoreToggleBtn")?.classList.toggle("active", hardcoreMode);
+      setText("hardcoreToggleBtn", hardcoreMode ? t().hardcoreOn : t().hardcoreOff);
+      setText("rewardPreview", `${rewardForStage(selectedStage)} ${t().rewardUnit}`);
+    });
+
+    function resizeCanvas() {
+      if (!canvas || !ctx) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const oldW = W;
+      W = rect.width; H = rect.height;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      player.x = oldW > 0 ? (player.x / oldW) * W : W / 2;
+      player.targetX = player.x; player.y = H - 45;
+      if (!balls.length) resetBalls();
+      if (!running) drawGame();
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+      $(name + "Screen")?.classList.add("active");
+      document.querySelector(`[data-screen="${name}"]`)?.classList.add("active");
+      if (name === "game") requestAnimationFrame(resizeCanvas);
+      if (name === "extras") renderExtras();
+    }
+
+    document.querySelectorAll(".tab").forEach(button => {
+      button.addEventListener("click", () => {
+        audioEngine.unlock(); audioEngine.click();
+        showScreen(button.dataset.screen);
+        if (button.dataset.screen !== "game") stopGame();
+        if (button.dataset.screen === "shop") renderShop();
+      });
+    });
+
+    function renderMap() {
+      const map = $("worldMap"), jumpBar = $("worldQuickJump");
+      if (!map) return;
+      map.innerHTML = "";
+      if (jumpBar) jumpBar.innerHTML = "";
+      const dict = t();
+      const effectiveUnlocked = DEV_UNLOCK_ALL ? MAX_STAGES : data.unlocked;
+
+      for (let world = 0; world < 10; world++) {
+        const wInfo = WORLDS[world];
+        if (jumpBar) {
+          const jb = document.createElement("button");
+          jb.type = "button";
+          jb.textContent = `${wInfo.icon} ${wInfo.name[data.lang].split(" ")[0]}`;
+          if (world === currentWorldIdx) jb.style.borderColor = wInfo.accent;
+          jb.addEventListener("click", () => {
+            audioEngine.click();
+            currentWorldIdx = world;
+            renderMap();
+          });
+          jumpBar.appendChild(jb);
+        }
+      }
+
+      const wInfo = WORLDS[currentWorldIdx];
+      const start = currentWorldIdx * 10 + 1;
+      const end = currentWorldIdx * 10 + 10;
+      const clearedCount = data.completed.filter(n => n >= start && n <= end).length;
+      const pct = Math.round((clearedCount / 10) * 100);
+
+      const section = document.createElement("div");
+      section.className = "world";
+      section.style.borderColor = wInfo.accent + "88";
+
+      const header = document.createElement("div");
+      header.className = "world-header";
+      header.innerHTML = `<h3>${wInfo.icon} ${wInfo.name[data.lang]} — ${dict.stagesRange(start, end)}</h3><span>${clearedCount}/10 (${pct}%)</span>`;
+      section.appendChild(header);
+
+      const progress = document.createElement("div");
+      progress.className = "world-progress";
+      progress.innerHTML = `<div class="world-progress-fill" style="width:${pct}%;background:${wInfo.accent}"></div>`;
+      section.appendChild(progress);
+
+      const zuma = document.createElement("div");
+      zuma.className = "zuma-map";
+
+      const pts = [];
+      for (let idx = 0; idx < 10; idx++) {
+        const row = Math.floor(idx / 5);
+        const col = idx % 5;
+        const rev = row % 2 === 1;
+        const xPct = rev ? (90 - col * 20) : (10 + col * 20);
+        const yPct = 24 + row * 50 + Math.sin(idx * 1.1) * 8;
+        pts.push({ x: xPct, y: yPct, stage: start + idx });
+      }
+
+      const svgPath = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 100 100");
+      svg.setAttribute("preserveAspectRatio", "none");
+      svg.classList.add("zuma-svg");
+      const pathEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      pathEl.setAttribute("d", svgPath);
+      pathEl.setAttribute("fill", "none");
+      pathEl.setAttribute("stroke", wInfo.accent + "aa");
+      pathEl.setAttribute("stroke-width", "1.4");
+      pathEl.setAttribute("stroke-dasharray", "2 1.2");
+      svg.appendChild(pathEl);
+      zuma.appendChild(svg);
+
+      pts.forEach(pt => {
+        const i = pt.stage;
+        const btn = document.createElement("button");
+        btn.className = "zuma-node";
+        btn.style.left = pt.x + "%";
+        btn.style.top = pt.y + "%";
+        if (isBossStage(i)) btn.classList.add("boss");
+        const stars = (data.stageStars && data.stageStars[i]) ? "⭐".repeat(data.stageStars[i]) : "";
+        btn.textContent = isBossStage(i) ? `👑${i}` : i;
+
+        if (data.completed.includes(i)) {
+          btn.classList.add("completed");
+          btn.innerHTML = `${isBossStage(i) ? "👑" : i}<div style="font-size:8px;line-height:1">${stars || "✓"}</div>`;
+        } else if (i <= effectiveUnlocked) {
+          btn.classList.add("unlocked");
+        } else {
+          btn.classList.add("locked");
+          btn.textContent = "🔒";
+          btn.title = dict.lockTitle;
+        }
+
+        btn.disabled = i > effectiveUnlocked;
+        btn.addEventListener("click", () => {
+          audioEngine.unlock(); audioEngine.click();
+          selectedStage = i; showScreen("game");
+          requestAnimationFrame(() => { resizeCanvas(); prepareStage(i); });
+        });
+        zuma.appendChild(btn);
+      });
+
+      section.appendChild(zuma);
+      map.appendChild(section);
+      updateWallet();
+    }
+
+    function renderShop() {
+      const container = $("shopItems");
+      if (!container) return;
+      container.innerHTML = "";
+      const dict = t();
+      const ball = BALLS[data.selectedBall] || BALLS[0];
+      const paddle = PADDLES[data.selectedPaddle] || PADDLES[0];
+      if ($("shopPreview")) $("shopPreview").innerHTML = `<strong>${dict.previewLabel}:</strong> <span>${ball[1]} ${ball[0]} &nbsp;|&nbsp; ${paddle[1]} ${paddle[0]}</span>`;
+
+      const items = shopCategory === "balls" ? BALLS : PADDLES;
+      const owned = shopCategory === "balls" ? data.ownedBalls : data.ownedPaddles;
+      const selected = shopCategory === "balls" ? data.selectedBall : data.selectedPaddle;
+
+      items.forEach((item, index) => {
+        const [name, icon, price] = item;
+        const isOwned = owned.includes(index);
+        if (shopFilter === "owned" && !isOwned) return;
+        if (shopFilter === "free" && price !== 0) return;
+        const card = document.createElement("div");
+        card.className = "shop-item";
+        card.innerHTML = `<div class="item-icon">${icon}</div><h3>${name}</h3><p>${price === 0 ? dict.free : `🪙 ${price}`}</p>`;
+        const btn = document.createElement("button");
+        btn.className = "item-button";
+        if (selected === index) { btn.textContent = dict.selected; btn.disabled = true; }
+        else if (isOwned) btn.textContent = dict.select;
+        else { btn.textContent = `${dict.buy} · ${price} 🪙`; btn.disabled = data.coins < price; }
+        btn.addEventListener("click", () => {
+          audioEngine.unlock();
+          if (!isOwned) {
+            if (data.coins < price) return;
+            data.coins -= price; owned.push(index); audioEngine.coin();
+          } else audioEngine.click();
+          if (shopCategory === "balls") data.selectedBall = index; else data.selectedPaddle = index;
+          save(); renderShop(); renderExtras();
+        });
+        card.appendChild(btn);
+        container.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".shop-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        audioEngine.click(); shopCategory = btn.dataset.shop;
+        document.querySelectorAll(".shop-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active"); renderShop();
+      });
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        audioEngine.click(); shopFilter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active"); renderShop();
+      });
+    });
+
+    function renderExtras() {
+      const dict = t();
+      if ($("statsBox")) {
+        $("statsBox").innerHTML = `
+          <div class="stat-row"><span>${dict.statWins}</span><b>${data.stats.wins}</b></div>
+          <div class="stat-row"><span>${dict.statBosses}</span><b>${data.stats.bossesDefeated}</b></div>
+          <div class="stat-row"><span>${dict.statBricks}</span><b>${data.stats.bricksBroken}</b></div>
+          <div class="stat-row"><span>${dict.statGifts}</span><b>${data.stats.giftsCollected}</b></div>
+          <div class="stat-row"><span>${dict.statBestCombo}</span><b>${data.stats.bestCombo}</b></div>
+        `;
+      }
+      if ($("questsBox")) {
+        const q1 = data.daily.bricks >= 25, q2 = data.daily.wins >= 2, q3 = data.daily.gifts >= 3, q4 = data.daily.bosses >= 1, q5 = data.stats.bestCombo >= 6;
+        $("questsBox").innerHTML = `
+          <div class="quest-row"><span>${dict.questBricks} (${Math.min(25, data.daily.bricks)}/25)</span><button class="small-button" id="claimQ1" ${q1 && !data.daily.claimedBricks ? "" : "disabled"}>${data.daily.claimedBricks ? dict.claimed : `${dict.claim} +30`}</button></div>
+          <div class="quest-row"><span>${dict.questWins} (${Math.min(2, data.daily.wins)}/2)</span><button class="small-button" id="claimQ2" ${q2 && !data.daily.claimedWins ? "" : "disabled"}>${data.daily.claimedWins ? dict.claimed : `${dict.claim} +45`}</button></div>
+          <div class="quest-row"><span>${dict.questGifts} (${Math.min(3, data.daily.gifts)}/3)</span><button class="small-button" id="claimQ3" ${q3 && !data.daily.claimedGifts ? "" : "disabled"}>${data.daily.claimedGifts ? dict.claimed : `${dict.claim} +35`}</button></div>
+          <div class="quest-row"><span>${dict.questBoss} (${Math.min(1, data.daily.bosses)}/1)</span><button class="small-button" id="claimQ4" ${q4 && !data.daily.claimedBoss ? "" : "disabled"}>${data.daily.claimedBoss ? dict.claimed : `${dict.claim} +60`}</button></div>
+          <div class="quest-row"><span>${dict.questCombo} (${Math.min(6, data.stats.bestCombo)}/6)</span><button class="small-button" id="claimQ5" ${q5 && !data.daily.claimedCombo ? "" : "disabled"}>${data.daily.claimedCombo ? dict.claimed : `${dict.claim} +40`}</button></div>
+        `;
+        $("claimQ1")?.addEventListener("click", () => { data.daily.claimedBricks = true; data.coins += 30; audioEngine.coin(); save(); renderExtras(); });
+        $("claimQ2")?.addEventListener("click", () => { data.daily.claimedWins = true; data.coins += 45; audioEngine.coin(); save(); renderExtras(); });
+        $("claimQ3")?.addEventListener("click", () => { data.daily.claimedGifts = true; data.coins += 35; audioEngine.coin(); save(); renderExtras(); });
+        $("claimQ4")?.addEventListener("click", () => { data.daily.claimedBoss = true; data.coins += 60; audioEngine.coin(); save(); renderExtras(); });
+        $("claimQ5")?.addEventListener("click", () => { data.daily.claimedCombo = true; data.coins += 40; audioEngine.coin(); save(); renderExtras(); });
+      }
+      if ($("achievementsBox")) {
+        const ownedTotal = data.ownedBalls.length + data.ownedPaddles.length;
+        const metrics = {
+          wins: data.stats.wins, bossesDefeated: data.stats.bossesDefeated,
+          bricksBroken: data.stats.bricksBroken, giftsCollected: data.stats.giftsCollected,
+          bestCombo: data.stats.bestCombo, ownedTotal
+        };
+        $("achievementsBox").innerHTML = "";
+        ACHIEVEMENTS.forEach(ach => {
+          const done = data.claimedAchievements.includes(ach.id);
+          const canClaim = !done && metrics[ach.metric] >= ach.target;
+          const card = document.createElement("div");
+          card.className = "ach-card" + (done ? " done" : "");
+          card.innerHTML = `<div><b>${ach.label[data.lang]}</b></div><div class="muted">${Math.min(ach.target, metrics[ach.metric])}/${ach.target} · +${ach.reward} 🪙</div>`;
+          if (canClaim) {
+            const b = document.createElement("button");
+            b.className = "item-button"; b.textContent = dict.claim;
+            b.addEventListener("click", () => { data.claimedAchievements.push(ach.id); data.coins += ach.reward; audioEngine.coin(); save(); renderExtras(); });
+            card.appendChild(b);
+          } else if (done) {
+            const tag = document.createElement("div"); tag.textContent = "✓ " + dict.unlockedAch; card.appendChild(tag);
+          }
+          $("achievementsBox").appendChild(card);
+        });
+      }
+    }
+
+    $("exportSaveBtn")?.addEventListener("click", () => {
+      audioEngine.click();
+      if ($("saveBackupArea")) $("saveBackupArea").value = JSON.stringify(data);
+    });
+    $("importSaveBtn")?.addEventListener("click", () => {
+      audioEngine.unlock();
+      try {
+        const parsed = JSON.parse($("saveBackupArea")?.value || "");
+        data = loadSave(parsed); save(); applyLanguage(); showGiftToast(t().backupImported);
+      } catch { showGiftToast(t().backupInvalid); }
+    });
+
+    function showGiftToast(text) {
+      const el = $("giftToast");
+      if (!el) return;
+      el.textContent = text; el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 1800);
+    }
+
+    function updateEffectsBar() {
+      const bar = $("activeEffectsBar");
+      if (!bar) return;
+      const dict = t();
+      const pills = [];
+      if (shieldActive) pills.push(dict.effShield);
+      if (slowTimer > 0) pills.push(`${dict.effSlow} ${slowTimer.toFixed(1)}s`);
+      if (boostTimer > 0) pills.push(`${dict.effBoost} ${boostTimer.toFixed(1)}s`);
+      if (balls.length > 1) pills.push(`${dict.effMulti} x${balls.length}`);
+      bar.innerHTML = pills.map(p => `<span class="effect-pill">${p}</span>`).join("");
+    }
+
+    function spawnParticles(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 140;
+        particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 0.35 + Math.random() * 0.25, color });
+      }
+    }
+
+    function prepareStage(stage) {
+      stopGame(); paused = false;
+      $("pauseOverlay")?.classList.add("hidden");
+      selectedStage = stage;
+      score = 0; lives = hardcoreMode ? 1 : 3; combo = 0; shakeTime = 0;
+      hitstopTimer = 0; bossWarningTimer = isBossStage(stage) ? 2.0 : 0;
+      gifts = []; particles = []; trail = []; bossShots = []; portals = []; giftSpawnTimer = 8;
+      shieldActive = false; slowTimer = 0; boostTimer = 0;
+      player.width = hardcoreMode ? player.baseWidth * 0.82 : player.baseWidth;
+      player.vx = 0;
+      currentWorldIdx = Math.floor((stage - 1) / 10);
+
+      const dict = t();
+      setText("gameLevel", stage); setText("score", score); setText("lives", lives);
+      setText("rewardPreview", `${rewardForStage(stage)} ${dict.rewardUnit}`);
+
+      generateStage(stage); resetBalls(); updateEffectsBar();
+
+      const bStyle = bosses[0]?.style;
+      setText("messageTitle", `${dict.stageTitle} ${stage}`);
+      setText("messageText", isBossStage(stage) ? dict.bossIntro(bStyle.toUpperCase()) : dict.readyText);
+      setText("startGame", dict.startPlay);
+      overlayAction = () => startGame();
+      $("gameMessage")?.classList.remove("hidden");
+      drawGame();
+    }
+
+    function generateStage(stage) {
+      targets = []; obstacles = []; bosses = []; bossShots = []; portals = [];
+      const worldIdx = Math.floor((stage - 1) / 10);
+
+      if (worldIdx === 3 && !isBossStage(stage)) {
+        portals.push({ x: W * 0.14, y: H * 0.44, r: 18, color: "#28e6ed", cooldown: 0 });
+        portals.push({ x: W * 0.86, y: H * 0.44, r: 18, color: "#ff6ec7", cooldown: 0 });
+      }
+
+      if (isBossStage(stage)) {
+        const styles = ["twin", "dasher", "sniper", "shielded", "storm"];
+        const style = styles[(stage / 10 - 1) % styles.length];
+        const maxHp = 22 + Math.floor(stage / 2);
+
+        if (style === "twin") {
+          bosses.push({ x: W * 0.22, y: 80, w: 86, h: 32, hp: Math.ceil(maxHp * 0.55), maxHp: Math.ceil(maxHp * 0.55), vx: 95, style, color: "#ff4d6d", hitCooldown: 0, attackTimer: 1.9, dashTimer: 0, flashTimer: 0 });
+          bosses.push({ x: W * 0.62, y: 122, w: 86, h: 32, hp: Math.ceil(maxHp * 0.55), maxHp: Math.ceil(maxHp * 0.55), vx: -95, style, color: "#b5179e", hitCooldown: 0, attackTimer: 2.3, dashTimer: 0, flashTimer: 0 });
+          obstacles.push({ x: W * 0.42, y: H * 0.54, w: W * 0.16, h: 11, vx: 0 });
+        } else {
+          bosses.push({
+            x: W / 2 - 70, y: 74, w: style === "shielded" ? 150 : 136, h: 36,
+            hp: maxHp, maxHp,
+            vx: style === "dasher" ? 160 : (style === "storm" ? 115 : 80),
+            style, color: style === "sniper" ? "#7209b7" : (style === "dasher" ? "#f77f00" : (style === "shielded" ? "#4361ee" : "#00b4d8")),
+            hitCooldown: 0, attackTimer: 1.8, dashTimer: 2.4, shieldAngle: 0, flashTimer: 0
+          });
+          if (style === "dasher") {
+            obstacles.push({ x: W * 0.2, y: H * 0.48, w: W * 0.18, h: 10, vx: 75 });
+            obstacles.push({ x: W * 0.62, y: H * 0.62, w: W * 0.18, h: 10, vx: -75 });
+          } else if (style === "sniper") {
+            obstacles.push({ x: W * 0.36, y: H * 0.52, w: W * 0.28, h: 12, vx: 0 });
+          } else if (style === "shielded") {
+            obstacles.push({ x: W * 0.14, y: H * 0.58, w: W * 0.2, h: 10, vx: 65 });
+            obstacles.push({ x: W * 0.66, y: H * 0.58, w: W * 0.2, h: 10, vx: -65 });
+          } else if (style === "storm") {
+            obstacles.push({ x: W * 0.12, y: H * 0.5, w: W * 0.16, h: 10, vx: 0 });
+            obstacles.push({ x: W * 0.72, y: H * 0.5, w: W * 0.16, h: 10, vx: 0 });
+          }
+        }
+        return;
+      }
+
+      const isSmall = W < 480;
+      const scale = 0.7;
+      const cols = isSmall ? Math.min(8, 5 + Math.floor(stage / 25)) : Math.min(11, 7 + Math.floor(stage / 20));
+      const rows = Math.min(8, 5 + Math.floor(stage / 18));
+      const gap = 7;
+      const baseW = Math.min(68, Math.max(36, (W - 56 - (cols - 1) * gap) / cols));
+      const targetW = Math.max(24, baseW * scale);
+      const targetH = Math.max(17, 24 * scale);
+      const stepX = targetW + gap, stepY = targetH + 9;
+      const startX = (W - (cols * stepX - gap)) / 2, startY = 54;
+      const template = (stage - 1) % 20;
+      const mirrorX = Math.floor((stage - 1) / 20) % 2 === 1;
+      const midC = (cols - 1) / 2, midR = (rows - 1) / 2;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const dx = Math.abs(c - midC), dy = Math.abs(r - midR);
+          const giftBrick = (stage + r * 7 + c * 3) % 13 === 0;
+          const explosive = stage > 6 && (r + c * 2) % 17 === 0;
+          const moveRow = stage > 7 && (template === 7 || template === 15 || (template === 19 && r === 0));
+          let include = false, yOffset = 0, xOffset = 0;
+
+          switch (template) {
+            case 0: include = true; break;
+            case 1: include = true; yOffset = (c % 2 === 0 ? -1 : 1) * 14; break;
+            case 2: include = true; yOffset = Math.sin(c * 0.9 + stage * 0.2) * 20; break;
+            case 3: include = r === 0 || r === rows - 1 || c === 0 || c === cols - 1; break;
+            case 4: include = !(r % 2 === 1 && c > 0 && c < cols - 1 && c !== Math.floor(cols / 2)); break;
+            case 5: include = (c <= 1 || (c >= Math.floor(cols / 2) - 1 && c <= Math.floor(cols / 2) + 1) || c >= cols - 2) && r < rows - 1; break;
+            case 6: include = r === 0 || r === 3 || (r === 1 && (c === 1 || c === cols - 2)) || (r === 2 && c === Math.floor(cols / 2)); break;
+            case 7: include = r % 2 === 0; break;
+            case 8: include = !(r === rows - 1 && dx < 1.5); break;
+            case 9: include = Math.abs(c - r) <= 1 || Math.abs((cols - 1 - c) - r) <= 1; break;
+            case 10: include = dx <= r * 0.85 + 0.6; break;
+            case 11: include = (dx / midC + dy / midR) <= 1.05; break;
+            case 12: include = dx <= Math.max(1, Math.abs(r - midR) * 1.15); break;
+            case 13: include = dx <= 1.2 || dy <= 1.2; break;
+            case 14: include = Math.abs(c - midC) === r || Math.abs(c - midC) === Math.max(0, rows - 1 - r); break;
+            case 15: include = (c + r) % 3 !== 0; xOffset = (r % 2 === 0 ? 1 : -1) * 10; break;
+            case 16: include = (c >= 1 && c <= 2) || (c >= cols - 3 && c <= cols - 2); break;
+            case 17: include = (r + c) % 2 === 0; break;
+            case 18: include = r >= 2 || c === 0 || c === cols - 1 || Math.abs(c - midC) < 1; break;
+            case 19: include = (c + r) <= cols + 1 && r <= 4; break;
+          }
+
+          if (include) {
+            const armored = stage > 4 && ((r + c) % 5 === 0 || template === 8 || template === 18);
+            const hp = explosive ? 1 : (armored ? (stage > 50 ? 3 : 2) : 1);
+            targets.push({
+              x: startX + (mirrorX ? cols - 1 - c : c) * stepX + xOffset,
+              y: startY + r * stepY + yOffset,
+              w: targetW, h: targetH, hp, maxHp: hp,
+              vx: moveRow ? ((c + r) % 2 === 0 ? 52 : -52) : 0,
+              giftBrick, explosive, hitCooldown: 0
+            });
+          }
+        }
+      }
+
+      if (stage >= 4 && [0, 3, 6, 8, 10, 14, 18].includes(template)) obstacles.push({ x: W * 0.25, y: H * 0.52, w: W * 0.5, h: 11, vx: stage > 30 ? 40 : 0 });
+      if (stage >= 10 && [4, 5, 9, 11, 16].includes(template)) {
+        obstacles.push({ x: W * 0.1, y: H * 0.65, w: W * 0.22, h: 10, vx: 0 });
+        obstacles.push({ x: W * 0.68, y: H * 0.65, w: W * 0.22, h: 10, vx: 0 });
+      }
+      if (stage >= 18 && [4, 12, 13, 17].includes(template)) obstacles.push({ x: W * 0.49, y: H * 0.34, w: 12, h: H * 0.16, vx: 0 });
+    }
+
+    function resetBalls() {
+      player.x = W / 2; player.targetX = W / 2; player.y = H - 45;
+      const angle = Math.random() * 0.6 - 0.3;
+      balls = [{ x: player.x, y: H - 90, vx: 200 * angle, vy: -275, radius: 11 }];
+    }
+
+    function startGame() {
+      audioEngine.unlock();
+      if (running && !paused) return;
+      paused = false;
+      $("gameMessage")?.classList.add("hidden"); $("pauseOverlay")?.classList.add("hidden");
+      running = true; lastTime = performance.now();
+      audioEngine.startMusic();
+      cancelAnimationFrame(animationId); animationId = requestAnimationFrame(loop);
+    }
+
+    function pauseGame() {
+      if (!running || paused) return;
+      paused = true; audioEngine.stopMusic(); cancelAnimationFrame(animationId);
+      $("pauseOverlay")?.classList.remove("hidden");
+    }
+
+    function resumeGame() {
+      if (!running || !paused) return;
+      paused = false; $("pauseOverlay")?.classList.add("hidden");
+      lastTime = performance.now(); audioEngine.startMusic();
+      animationId = requestAnimationFrame(loop);
+    }
+
+    function stopGame() { running = false; paused = false; audioEngine.stopMusic(); cancelAnimationFrame(animationId); }
+
+    $("startGame")?.addEventListener("click", () => overlayAction && overlayAction());
+    $("pauseBtn")?.addEventListener("click", () => { audioEngine.click(); pauseGame(); });
+    $("resumeBtn")?.addEventListener("click", () => { audioEngine.click(); resumeGame(); });
+    $("restartStageBtn")?.addEventListener("click", () => { audioEngine.click(); prepareStage(selectedStage); startGame(); });
+    $("pauseMapBtn")?.addEventListener("click", () => { audioEngine.click(); stopGame(); showScreen("map"); renderMap(); });
+    $("backToMap")?.addEventListener("click", () => { audioEngine.click(); stopGame(); showScreen("map"); renderMap(); });
+
+    canvas?.addEventListener("pointermove", e => { const r = canvas.getBoundingClientRect(); player.targetX = e.clientX - r.left; pointerActive = true; });
+    canvas?.addEventListener("pointerdown", e => { audioEngine.unlock(); const r = canvas.getBoundingClientRect(); player.targetX = e.clientX - r.left; pointerActive = true; if (!running) startGame(); });
+    window.addEventListener("keydown", e => { const k = e.key.toLowerCase(); keys[k] = true; pointerActive = false; if (k === "p" || k === "escape") paused ? resumeGame() : pauseGame(); });
+    window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+
+    const GIFT_TYPES = ["life", "shield", "slow", "boost", "bomb", "multi"];
+    const GIFT_ICONS = { life: "❤️", shield: "🛡️", slow: "🐢", boost: "📏", bomb: "💣", multi: "⚽" };
+
+    function spawnGift(x, y) { gifts.push({ x, y, vy: 115, r: 14, type: GIFT_TYPES[Math.floor(Math.random() * GIFT_TYPES.length)] }); }
+
+    function applyGift(type) {
+      audioEngine.gift(); data.stats.giftsCollected++; data.daily.gifts++;
+      showGiftToast(t().gifts[type]);
+      if (type === "life") { lives = Math.min(5, lives + 1); setText("lives", lives); }
+      else if (type === "shield") shieldActive = true;
+      else if (type === "slow") slowTimer = 7;
+      else if (type === "boost") { boostTimer = 9; player.width = player.baseWidth * 1.35; }
+      else if (type === "bomb") {
+        shakeTime = 0.22;
+        bosses.forEach(bs => { if (bs.hp > 0) bs.hp = Math.max(0, bs.hp - 6); });
+        let blown = 0;
+        for (const target of targets) {
+          if (target.hp > 0 && blown < 4) {
+            spawnParticles(target.x + target.w / 2, target.y + target.h / 2, "#ff6b4a", 12);
+            target.hp = 0; score += 10; blown++;
+          }
+        }
+        setText("score", score);
+      } else if (type === "multi" && balls.length < 4) {
+        const base = balls[0];
+        if (base) balls.push({ x: base.x, y: base.y, vx: -base.vx || 160, vy: base.vy, radius: base.radius });
+      }
+      updateEffectsBar(); save();
+    }
+
+    function circleRectCollision(x, y, radius, rect) {
+      const nx = Math.max(rect.x, Math.min(x, rect.x + rect.w));
+      const ny = Math.max(rect.y, Math.min(y, rect.y + rect.h));
+      const dx = x - nx, dy = y - ny;
+      return dx * dx + dy * dy < radius * radius;
+    }
+
+    function reflectBall(b, rect) {
+      const nx = Math.max(rect.x, Math.min(b.x, rect.x + rect.w));
+      const ny = Math.max(rect.y, Math.min(b.y, rect.y + rect.h));
+      const dx = b.x - nx, dy = b.y - ny;
+      if (Math.abs(dx) > Math.abs(dy)) b.vx = Math.abs(b.vx) * Math.sign(dx || 1);
+      else b.vy = Math.abs(b.vy) * Math.sign(dy || 1);
+      if (Math.abs(b.vy) < 95) b.vy = 95 * Math.sign(b.vy || 1);
+      const dist = Math.hypot(dx, dy) || 1;
+      const push = b.radius - dist + 1.5;
+      b.x += (dx / dist) * push; b.y += (dy / dist) * push;
+    }
+
+    function explodeAround(origin) {
+      shakeTime = 0.2;
+      for (const target of targets) {
+        if (target.hp <= 0) continue;
+        if (Math.hypot(target.x - origin.x, target.y - origin.y) < 95) {
+          target.hp = 0; data.stats.bricksBroken++; data.daily.bricks++; score += 10;
+          spawnParticles(target.x + target.w / 2, target.y + target.h / 2, "#ff6b4a", 8);
+        }
+      }
+    }
+
+    function updateGame(dt) {
+      if (hitstopTimer > 0) { hitstopTimer -= dt; return; }
+      if (bossWarningTimer > 0) bossWarningTimer = Math.max(0, bossWarningTimer - dt);
+      if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+      if (slowTimer > 0) slowTimer = Math.max(0, slowTimer - dt);
+      if (boostTimer > 0) {
+        boostTimer = Math.max(0, boostTimer - dt);
+        if (boostTimer === 0) player.width = hardcoreMode ? player.baseWidth * 0.82 : player.baseWidth;
+      }
+
+      const worldIdx = Math.floor((selectedStage - 1) / 10);
+      const isIceWorld = worldIdx === 5;
+      const dir = (keys["arrowright"] || keys["d"] ? 1 : 0) - (keys["arrowleft"] || keys["a"] ? 1 : 0);
+      if (pointerActive) {
+        player.x = isIceWorld ? (player.x + (player.targetX - player.x) * Math.min(1, dt * 7)) : player.targetX;
+      } else {
+        if (isIceWorld) {
+          player.vx = player.vx * 0.9 + dir * player.speed * 0.14;
+          player.x += player.vx * dt;
+        } else {
+          player.x += dir * player.speed * dt;
+        }
+      }
+      const half = player.width / 2;
+      player.x = Math.max(half, Math.min(W - half, player.x)); player.y = H - 45;
+
+      const paddleRect = { x: player.x - player.width / 2, y: player.y, w: player.width, h: player.height };
+
+      bosses.forEach(bs => {
+        if (bs.hp <= 0) return;
+        if (bs.hitCooldown > 0) bs.hitCooldown = Math.max(0, bs.hitCooldown - dt);
+        if (bs.style === "shielded") bs.shieldAngle = (bs.shieldAngle || 0) + dt * 2.5;
+        if (bs.style === "dasher") {
+          bs.dashTimer -= dt;
+          if (bs.dashTimer <= 0) { bs.vx = (Math.random() < 0.5 ? -1 : 1) * (200 + Math.random() * 80); bs.dashTimer = 1.6; }
+        }
+        bs.x += bs.vx * dt;
+        if (bs.x < 16 || bs.x + bs.w > W - 16) bs.vx *= -1;
+        bs.attackTimer -= dt;
+        if (bs.attackTimer <= 0) {
+          const cx = bs.x + bs.w / 2, cy = bs.y + bs.h;
+          if (bs.style === "sniper") {
+            bs.attackTimer = 1.65;
+            const dx = player.x - cx, dy = player.y - cy, len = Math.hypot(dx, dy) || 1;
+            bossShots.push({ x: cx, y: cy, vx: (dx / len) * 235, vy: (dy / len) * 235, r: 7 });
+          } else if (bs.style === "shielded") {
+            bs.attackTimer = 2.2;
+            [-40, 40].forEach(dx => bossShots.push({ x: cx + dx, y: cy, vx: 0, vy: 165, r: 6.5 }));
+          } else if (bs.style === "storm") {
+            bs.attackTimer = 1.9;
+            bossShots.push({ x: cx, y: cy, vx: Math.sin(performance.now() * 0.01) * 90, vy: 170, r: 6.5, wave: true });
+          } else {
+            bs.attackTimer = 2.0;
+            bossShots.push({ x: cx, y: cy, vx: 0, vy: 175, r: 7 });
+          }
+        }
+      });
+
+      for (let i = bossShots.length - 1; i >= 0; i--) {
+        const s = bossShots[i];
+        if (s.wave) s.vx = Math.sin(performance.now() * 0.008 + i) * 110;
+        s.x += (s.vx || 0) * dt; s.y += s.vy * dt;
+        if (circleRectCollision(s.x, s.y, s.r, paddleRect)) {
+          bossShots.splice(i, 1);
+          if (shieldActive) { shieldActive = false; audioEngine.paddle(); }
+          else {
+            lives--; setText("lives", lives); shakeTime = 0.25; audioEngine.lifeLost();
+            if (lives <= 0) { finishGame(false); return; }
+          }
+          continue;
+        }
+        if (s.y > H + 12 || s.x < -20 || s.x > W + 20) bossShots.splice(i, 1);
+      }
+
+      for (const obs of obstacles) {
+        if (obs.vx) { obs.x += obs.vx * dt; if (obs.x < 12 || obs.x + obs.w > W - 12) obs.vx *= -1; }
+      }
+
+      for (const target of targets) {
+        if (target.hp <= 0) continue;
+        if (target.hitCooldown > 0) target.hitCooldown = Math.max(0, target.hitCooldown - dt);
+        if (target.vx) { target.x += target.vx * dt; if (target.x < 14 || target.x + target.w > W - 14) target.vx *= -1; }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      giftSpawnTimer -= dt;
+      if (giftSpawnTimer <= 0) { giftSpawnTimer = 11 + Math.random() * 6; spawnGift(60 + Math.random() * Math.max(40, W - 120), 90); }
+
+      for (let i = gifts.length - 1; i >= 0; i--) {
+        const g = gifts[i]; g.y += g.vy * dt;
+        if (circleRectCollision(g.x, g.y, g.r, paddleRect)) { applyGift(g.type); gifts.splice(i, 1); continue; }
+        if (g.y - g.r > H) gifts.splice(i, 1);
+      }
+
+      portals.forEach(p => { if (p.cooldown > 0) p.cooldown = Math.max(0, p.cooldown - dt); });
+
+      const speedFactor = (slowTimer > 0 ? 0.65 : 1) * (worldIdx === 6 ? 1.12 : 1);
+      const steps = 2;
+      const subDt = (dt * speedFactor) / steps;
+
+      for (let sIdx = 0; sIdx < steps; sIdx++) {
+        for (let i = balls.length - 1; i >= 0; i--) {
+          const b = balls[i];
+          b.x += b.vx * subDt; b.y += b.vy * subDt;
+          if (sIdx === 0) {
+            trail.push({ x: b.x, y: b.y, life: 0.18 });
+            if (trail.length > 26) trail.shift();
+          }
+
+          if (portals.length === 2) {
+            for (let pi = 0; pi < 2; pi++) {
+              const p = portals[pi], other = portals[1 - pi];
+              if (p.cooldown <= 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.r + b.radius) {
+                b.x = other.x; b.y = other.y;
+                p.cooldown = 0.5; other.cooldown = 0.5;
+                spawnParticles(other.x, other.y, other.color, 12);
+                audioEngine.gift();
+              }
+            }
+          }
+
+          if (b.x - b.radius < 0) { b.x = b.radius; b.vx = Math.abs(b.vx); audioEngine.wall(); }
+          if (b.x + b.radius > W) { b.x = W - b.radius; b.vx = -Math.abs(b.vx); audioEngine.wall(); }
+          if (b.y - b.radius < 0) { b.y = b.radius; b.vy = Math.abs(b.vy); audioEngine.wall(); }
+
+          if (b.vy > 0 && circleRectCollision(b.x, b.y, b.radius, paddleRect)) {
+            const impact = (b.x - player.x) / (player.width / 2);
+            b.vx = impact * 310; b.vy = -Math.max(245, Math.abs(b.vy)); b.y = player.y - b.radius - 1;
+            combo = 0; audioEngine.paddle();
+          }
+
+          for (const bs of bosses) {
+            if (bs.hp > 0 && bs.hitCooldown <= 0 && circleRectCollision(b.x, b.y, b.radius, bs)) {
+              reflectBall(b, bs); bs.hp--; bs.hitCooldown = 0.08; bs.flashTimer = 0.08;
+              hitstopTimer = 0.025; shakeTime = 0.1;
+              score += 25; setText("score", score);
+              spawnParticles(b.x, b.y, bs.color, 10); audioEngine.brick();
+              if (bs.hp <= 0 && Math.random() < 0.85) spawnGift(bs.x + bs.w / 2, bs.y + bs.h);
+            }
+          }
+
+          for (const obs of obstacles) {
+            if (circleRectCollision(b.x, b.y, b.radius, obs)) { reflectBall(b, obs); audioEngine.obstacle(); }
+          }
+
+          for (const target of targets) {
+            if (target.hp <= 0 || target.hitCooldown > 0) continue;
+            if (circleRectCollision(b.x, b.y, b.radius, target)) {
+              reflectBall(b, target); target.hp--; target.hitCooldown = 0.06; combo++;
+              data.stats.bestCombo = Math.max(data.stats.bestCombo, combo);
+              audioEngine.brick();
+              if (target.hp <= 0) {
+                data.stats.bricksBroken++; data.daily.bricks++;
+                score += 10 * target.maxHp;
+                if (target.maxHp > 1) hitstopTimer = 0.02;
+                spawnParticles(target.x + target.w / 2, target.y + target.h / 2, target.explosive ? "#ff6b4a" : "#5cf2ff", 12);
+                if (target.explosive) explodeAround(target);
+                if (target.giftBrick || Math.random() < 0.14) spawnGift(target.x + target.w / 2, target.y + target.h / 2);
+              }
+              setText("score", score); break;
+            }
+          }
+
+          if (b.y - b.radius > H) {
+            if (shieldActive) { shieldActive = false; b.y = H - b.radius - 2; b.vy = -Math.abs(b.vy); audioEngine.paddle(); updateEffectsBar(); }
+            else balls.splice(i, 1);
+          }
+        }
+      }
+
+      updateEffectsBar();
+
+      if (balls.length === 0) {
+        lives--; setText("lives", lives); shakeTime = 0.25; audioEngine.lifeLost();
+        if (lives <= 0) finishGame(false); else resetBalls();
+        return;
+      }
+
+      const stageCleared = bosses.length > 0 ? bosses.every(bs => bs.hp <= 0) : targets.every(target => target.hp <= 0);
+      if (stageCleared) finishGame(true);
+    }
+
+    function roundedRect(x, y, w, h, r, color) {
+      if (!ctx) return;
+      ctx.fillStyle = color; ctx.beginPath();
+      if (typeof ctx.roundRect === "function") ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+      ctx.fill();
+    }
+
+    function drawCustomPaddle(x, y, w, h, color, shape) {
+      ctx.save(); ctx.fillStyle = color; ctx.beginPath();
+      if (shape === "serrated") {
+        const teeth = 7, tw = w / teeth;
+        ctx.moveTo(x, y + h); ctx.lineTo(x, y + 6);
+        for (let i = 0; i < teeth; i++) {
+          ctx.lineTo(x + i * tw + tw / 2, y - 5);
+          ctx.lineTo(x + (i + 1) * tw, y + 6);
+        }
+        ctx.lineTo(x + w, y + h); ctx.closePath();
+      } else if (shape === "sword") {
+        ctx.moveTo(x - 8, y + h / 2); ctx.lineTo(x + 12, y - 2); ctx.lineTo(x + w - 18, y + 2);
+        ctx.lineTo(x + w + 10, y + h / 2); ctx.lineTo(x + w - 18, y + h - 2); ctx.lineTo(x + 12, y + h + 2);
+        ctx.closePath();
+      } else if (shape === "shield") {
+        ctx.moveTo(x, y + h); ctx.quadraticCurveTo(x + w / 2, y - 10, x + w, y + h); ctx.closePath();
+      } else if (shape === "ufo") {
+        ctx.ellipse(x + w / 2, y + h / 2, w / 2, h * 0.55, 0, 0, Math.PI * 2);
+      } else if (shape === "wings") {
+        ctx.moveTo(x + w / 2, y + h); ctx.lineTo(x - 8, y); ctx.lineTo(x + w * 0.28, y + 6);
+        ctx.lineTo(x + w / 2, y - 4); ctx.lineTo(x + w * 0.72, y + 6); ctx.lineTo(x + w + 8, y);
+        ctx.closePath();
+      } else {
+        roundedRect(x, y, w, h, 9, color); ctx.restore(); return;
+      }
+      ctx.fill(); ctx.restore();
+    }
+
+    function drawMotif(world) {
+      if (!ctx) return;
+      ctx.save(); ctx.strokeStyle = world.accent + "22"; ctx.fillStyle = world.accent + "28"; ctx.lineWidth = 1;
+      if (world.motif === "grid") {
+        for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      } else if (world.motif === "dots") {
+        for (let x = 25; x < W; x += 55) for (let y = 25; y < H; y += 55) { ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill(); }
+      } else if (world.motif === "waves") {
+        for (let y = 60; y < H; y += 70) {
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 24) { const py = y + Math.sin(x * 0.03 + y) * 10; if (x === 0) ctx.moveTo(x, py); else ctx.lineTo(x, py); }
+          ctx.stroke();
+        }
+      } else {
+        for (let x = 0; x < W; x += 65) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 90, H); ctx.stroke(); }
+      }
+      ctx.restore();
+    }
+
+    function drawGame() {
+      if (!ctx) return;
+      const world = WORLDS[Math.floor((selectedStage - 1) / 10)] || WORLDS[0];
+      const hueShift = (selectedStage * 19) % 360;
+      ctx.save();
+      if (shakeTime > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, world.bg[0]);
+      grad.addColorStop(1, `hsl(${hueShift}, 42%, 10%)`);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+      drawMotif(world);
+
+      portals.forEach(p => {
+        ctx.save(); ctx.strokeStyle = p.color; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = p.color + "33"; ctx.fill(); ctx.restore();
+      });
+
+      obstacles.forEach(o => roundedRect(o.x, o.y, o.w, o.h, 5, "#ff9d45"));
+
+      if (bosses.length > 0) {
+        let totalHp = 0, totalMax = 0;
+        bosses.forEach(bs => {
+          totalMax += bs.maxHp;
+          if (bs.hp <= 0) return;
+          totalHp += bs.hp;
+          const fillCol = bs.flashTimer > 0 ? "#ffffff" : bs.color;
+          if (bs.flashTimer > 0) bs.flashTimer -= 0.016;
+          roundedRect(bs.x, bs.y, bs.w, bs.h, 10, fillCol);
+          if (bs.style === "shielded") {
+            ctx.save(); ctx.strokeStyle = "#5cf2ff"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(bs.x + bs.w / 2, bs.y + bs.h / 2, bs.w * 0.56, bs.shieldAngle, bs.shieldAngle + Math.PI * 1.1); ctx.stroke();
+            ctx.restore();
+          }
+          ctx.fillStyle = bs.flashTimer > 0 ? "#111" : "#fff"; ctx.font = "bold 13px Arial"; ctx.textAlign = "center";
+          ctx.fillText(`👑 ${bs.style.toUpperCase()}`, bs.x + bs.w / 2, bs.y + bs.h / 2 + 5);
+        });
+        const barW = Math.min(260, W * 0.6), bx = (W - barW) / 2;
+        roundedRect(bx, 18, barW, 10, 5, "#2a1628");
+        roundedRect(bx, 18, barW * (totalHp / (totalMax || 1)), 10, 5, "#ff6b4a");
+      }
+
+      bossShots.forEach(s => { ctx.fillStyle = "#ff4d6d"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); });
+
+      targets.forEach(target => {
+        if (target.hp <= 0) return;
+        const color = target.explosive ? "#ff5c5c" : (target.giftBrick ? "#ffd166" : (target.maxHp > 1 ? "#a76aff" : world.accent));
+        roundedRect(target.x, target.y, target.w, target.h, 5, color);
+        if (target.vx) { ctx.strokeStyle = "#ffffffaa"; ctx.lineWidth = 1.5; ctx.strokeRect(target.x + 1, target.y + 1, target.w - 2, target.h - 2); }
+        if (target.hp > 1 || target.giftBrick || target.explosive) {
+          ctx.fillStyle = target.giftBrick ? "#111" : "#fff"; ctx.font = "bold 10px Arial"; ctx.textAlign = "center";
+          ctx.fillText(target.explosive ? "💣" : (target.giftBrick ? "★" : String(target.hp)), target.x + target.w / 2, target.y + target.h * 0.72);
+        }
+      });
+
+      gifts.forEach(g => { ctx.font = "20px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(GIFT_ICONS[g.type] || "🎁", g.x, g.y); });
+
+      trail.forEach((pt, idx) => {
+        ctx.fillStyle = world.accent + "33";
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 3 + (idx / trail.length) * 5, 0, Math.PI * 2); ctx.fill();
+      });
+
+      particles.forEach(p => { ctx.fillStyle = p.color; ctx.fillRect(p.x - 2.5, p.y - 2.5, 5, 5); });
+
+      const paddleItem = PADDLES[data.selectedPaddle] || PADDLES[0];
+      drawCustomPaddle(player.x - player.width / 2, player.y, player.width, player.height, paddleItem[3] || "#29dbe6", paddleItem[4] || "round");
+      if (shieldActive) { ctx.strokeStyle = "#5cf2ff"; ctx.lineWidth = 2; ctx.strokeRect(player.x - player.width / 2 - 4, H - 14, player.width + 8, 5); }
+
+      balls.forEach(b => {
+        ctx.save();
+        const bg = ctx.createRadialGradient(b.x - 3, b.y - 3, 2, b.x, b.y, b.radius + 1);
+        bg.addColorStop(0, "#ffffff");
+        bg.addColorStop(0.65, world.accent);
+        bg.addColorStop(1, "#0b132b");
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#ffffffaa"; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.restore();
+      });
+
+      if (bossWarningTimer > 0) {
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 50, 70, ${0.22 * Math.sin(bossWarningTimer * 14)})`;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#fff";
+        ctx.font = "900 32px Cairo, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("⚠️ WARNING: BOSS!", W / 2, H / 2 - 20);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function loop(time) {
+      if (!running || paused) return;
+      const dt = Math.min((time - lastTime) / 1000, 0.025);
+      lastTime = time;
+      updateGame(dt); drawGame();
+      if (running && !paused) animationId = requestAnimationFrame(loop);
+    }
+
+    function finishGame(won) {
+      stopGame();
+      const dict = t();
+
+      if (won) {
+        audioEngine.win();
+        data.stats.wins++; data.daily.wins++;
+        if (isBossStage(selectedStage)) { data.stats.bossesDefeated++; data.daily.bosses++; }
+
+        const earnedStars = lives >= 3 ? 3 : (lives === 2 ? 2 : 1);
+        data.stageStars = data.stageStars || {};
+        data.stageStars[selectedStage] = Math.max(data.stageStars[selectedStage] || 0, earnedStars);
+
+        const firstClear = !data.completed.includes(selectedStage);
+        const reward = rewardForStage(selectedStage);
+        if (firstClear) {
+          data.coins += reward; data.completed.push(selectedStage);
+          data.unlocked = Math.max(data.unlocked, Math.min(MAX_STAGES, selectedStage + 1));
+        }
+        save();
+        setText("messageTitle", `${dict.winTitle} ${"⭐".repeat(earnedStars)}`);
+        setText("messageText", firstClear ? dict.winFirst(reward) : dict.winRepeat);
+        setText("startGame", dict.nextStage);
+        overlayAction = () => { prepareStage(Math.min(selectedStage + 1, MAX_STAGES)); startGame(); };
+      } else {
+        audioEngine.lose(); save();
+        setText("messageTitle", dict.loseTitle); setText("messageText", dict.loseText); setText("startGame", dict.retry);
+        overlayAction = () => { prepareStage(selectedStage); startGame(); };
+      }
+
+      $("gameMessage")?.classList.remove("hidden");
+      renderMap(); renderExtras();
+    }
+
+    applyLanguage();
+    resizeCanvas();
+    generateStage(selectedStage);
+    drawGame();
+  </script>
+</body>
+</html>
